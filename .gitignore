@@ -1,0 +1,33 @@
+def calculate_pnl(buy_price, sell_price, quantity, brokerage_rate=0.03):
+    # 1. Calculate basic trade values
+    buy_value = buy_price * quantity
+    sell_value = sell_price * quantity
+    turnover = buy_value + sell_value
+    
+    # 2. Brokerage: Often a percentage or a flat fee (e.g., ₹20)
+    # Using the lower of percentage or flat fee (common for discount brokers)
+    calculated_brokerage = min(20, (turnover * brokerage_rate / 100))
+    
+    # 3. Statutory Charges (Estimated for Indian Markets)
+    stt = sell_value * 0.001          # Securities Transaction Tax (0.1%)
+    gst = calculated_brokerage * 0.18 # GST on brokerage (18%)
+    sebi = turnover * 0.000001        # SEBI Charges
+    stamp_duty = buy_value * 0.00015  # Stamp Duty (varies by state)
+    
+    total_charges = calculated_brokerage + stt + gst + sebi + stamp_duty
+    
+    # 4. Final Results
+    gross_pnl = sell_value - buy_value
+    net_pnl = gross_pnl - total_charges
+    breakeven = buy_price + (total_charges / quantity)
+    
+    return {
+        "Gross P&L": round(gross_pnl, 2),
+        "Total Charges": round(total_charges, 2),
+        "Net P&L": round(net_pnl, 2),
+        "Breakeven Price": round(breakeven, 2)
+    }
+
+# Example: Trading 50 units of Nifty at 22,400
+trade_report = calculate_pnl(22400, 22600, 50)
+print(trade_report)
